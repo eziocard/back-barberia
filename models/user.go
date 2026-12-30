@@ -9,14 +9,20 @@ import (
 )
 
 type User struct {
-	ID              int64      `json:"id"`
-	Name            string     `json:"name"`
-	Email           string     `json:"email"`
-	EmailVerifiedAt *time.Time `json:"email_verified_at"`
-	Password        string     `json:"-"`
-	RememberToken   *string    `json:"-"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	ID             int64     `json:"id"`
+	FirstName      string    `json:"first_name"`
+	SecondName     *string   `json:"second_name"`
+	FirstLastName  string    `json:"first_last_name"`
+	SecondLastName *string   `json:"second_last_name"`
+	Contact        string    `json:"contact"`
+	IsActive       bool      `json:"is_active"`
+	IsAdmin        bool      `json:"is_admin"`
+	Username       string    `json:"username"`
+	Password       string    `json:"-"`
+	RememberToken  *string   `json:"-"`
+	APIToken       *string   `json:"-"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 var _ auth.Authenticatable = User{}
@@ -39,4 +45,10 @@ func (u User) AuthRememberToken() string {
 
 func CurrentUser(ctx context.Context) *User {
 	return auth.User[User](ctx)
+}
+
+func ManageServiceCatalog() auth.Ability[User] {
+	return func(_ context.Context, user *User) error {
+		return auth.Allow(user.IsActive && user.IsAdmin)
+	}
 }
